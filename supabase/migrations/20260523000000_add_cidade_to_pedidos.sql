@@ -1,0 +1,2 @@
+ALTER TABLE pedidos 
+ADD COLUMN cidade VARCHAR(100) DEFAULT 'Fortaleza';

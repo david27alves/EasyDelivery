@@ -1,0 +1,6 @@
+ALTER TABLE pedidos 
+ADD COLUMN cep VARCHAR(10),
+ADD COLUMN numero VARCHAR(20),
+ADD COLUMN bairro VARCHAR(100),
+ADD COLUMN pagar_na_entrega BOOLEAN DEFAULT false,
+ADD COLUMN forma_pagamento VARCHAR(50);
