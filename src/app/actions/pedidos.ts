@@ -24,6 +24,7 @@ export async function createPedido(
   const pagar_na_entrega = formData.get("pagar_na_entrega") === "on";
   const forma_pagamento = pagar_na_entrega ? (formData.get("forma_pagamento") as string | null)?.trim() : null;
   const valor_total_raw = (formData.get("valor_total") as string | null)?.trim() ?? "";
+  const created_at = (formData.get("created_at") as string | null)?.trim();
   const status = "em_preparacao";
 
   if (!cliente_nome) return { error: "Informe o nome do cliente." };
@@ -58,6 +59,7 @@ export async function createPedido(
     forma_pagamento,
     valor_total,
     status,
+    created_at: created_at ? new Date(created_at).toISOString() : undefined,
   });
 
   if (error) {
@@ -98,6 +100,7 @@ export async function updatePedido(
   const pagar_na_entrega = formData.get("pagar_na_entrega") === "on";
   const forma_pagamento = pagar_na_entrega ? (formData.get("forma_pagamento") as string | null)?.trim() : null;
   const valor_total_raw = (formData.get("valor_total") as string | null)?.trim() ?? "";
+  const created_at = (formData.get("created_at") as string | null)?.trim();
   const status = formData.get("status") as any;
 
   if (!cliente_nome) return { error: "Informe o nome do cliente." };
@@ -132,6 +135,7 @@ export async function updatePedido(
     forma_pagamento,
     valor_total,
     status,
+    created_at: created_at ? new Date(created_at).toISOString() : undefined,
   }).eq("id", id);
 
   if (error) {
@@ -156,9 +160,60 @@ export async function alocarPedido(
     })
     .eq("id", pedidoId);
 
+  revalidatePath("/admin/pedidos");
+  return {};
+}
+
+export async function atualizarStatusPedido(id: string, newStatus: string): Promise<{ error?: string }> {
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("pedidos")
+    .update({ status: newStatus })
+    .eq("id", id);
+
   if (error) {
-    console.error("Erro ao alocar pedido:", error);
-    return { error: "Não foi possível alocar o pedido." };
+    console.error("Erro ao atualizar status:", error);
+    return { error: "Não foi possível atualizar o status do pedido." };
+  }
+
+  revalidatePath("/admin/pedidos");
+  return {};
+}
+
+export async function avancarStatusPedido(id: string, currentStatus: string): Promise<{ error?: string }> {
+  let nextStatus: string | null = null;
+
+  switch (currentStatus) {
+    case "pendente":
+      nextStatus = "em_preparacao";
+      break;
+    case "em_preparacao":
+      nextStatus = "pronto";
+      break;
+    case "pronto":
+      nextStatus = "saindo_entrega";
+      break;
+    case "saindo_entrega":
+    case "em_andamento":
+      nextStatus = "entregue";
+      break;
+    default:
+      nextStatus = null;
+  }
+
+  if (!nextStatus) {
+    return { error: "Este pedido já está na última etapa ou não pode ser avançado." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("pedidos")
+    .update({ status: nextStatus })
+    .eq("id", id);
+
+  if (error) {
+    console.error("Erro ao avançar status:", error);
+    return { error: "Não foi possível avançar o status do pedido." };
   }
 
   revalidatePath("/admin/pedidos");

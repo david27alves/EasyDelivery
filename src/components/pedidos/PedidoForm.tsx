@@ -26,6 +26,17 @@ export default function PedidoForm({ pedido, onSuccess, onCancel }: PedidoFormPr
   const [cidade, setCidade] = useState(pedido?.cidade || "");
   const [isSearchingCep, setIsSearchingCep] = useState(false);
 
+  // Formatar data para o input datetime-local (YYYY-MM-DDTHH:mm)
+  const formatDefaultDate = () => {
+    if (pedido?.created_at) {
+      return new Date(pedido.created_at).toISOString().slice(0, 16);
+    }
+    const now = new Date();
+    // Ajustar para o timezone local antes de extrair a string
+    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+    return now.toISOString().slice(0, 16);
+  };
+
   const handleCepChange = async (cep: string) => {
     const cleanCep = cep.replace(/\D/g, "");
     if (cleanCep.length === 8) {
@@ -57,18 +68,33 @@ export default function PedidoForm({ pedido, onSuccess, onCancel }: PedidoFormPr
       {state.error && <div className={styles.error}>{state.error}</div>}
 
       <div className={styles.formStack}>
-        <div className={styles.formField}>
-          <label className={styles.formLabel} htmlFor="numero_pedido">
-            Número do Pedido (opcional)
-          </label>
-          <input
-            id="numero_pedido"
-            name="numero_pedido"
-            type="number"
-            defaultValue={pedido?.numero_pedido || ""}
-            className={styles.formInput}
-            placeholder="Deixe vazio para gerar automaticamente"
-          />
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "20px" }}>
+          <div className={styles.formField}>
+            <label className={styles.formLabel} htmlFor="numero_pedido">
+              Número do Pedido (opcional)
+            </label>
+            <input
+              id="numero_pedido"
+              name="numero_pedido"
+              type="number"
+              defaultValue={pedido?.numero_pedido || ""}
+              className={styles.formInput}
+              placeholder="Deixe vazio para gerar automaticamente"
+            />
+          </div>
+          <div className={styles.formField}>
+            <label className={styles.formLabel} htmlFor="created_at">
+              Data e Horário *
+            </label>
+            <input
+              id="created_at"
+              name="created_at"
+              type="datetime-local"
+              required
+              defaultValue={formatDefaultDate()}
+              className={styles.formInput}
+            />
+          </div>
         </div>
 
         {/* Customer Section */}

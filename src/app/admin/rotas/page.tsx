@@ -7,7 +7,7 @@ async function getPedidosEmAberto() {
   const { data, error } = await supabase
     .from("pedidos")
     .select("*")
-    .in("status", ["pronto", "saindo_entrega"])
+    .in("status", ["pronto", "saindo_entrega", "em_andamento"])
     .order("created_at", { ascending: false });
 
   if (error) {

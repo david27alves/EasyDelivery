@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import VisibilityIcon from "@mui/icons-material/Visibility";
 import { formatDate } from "@/lib/motoboys/format";
 import { formatCurrency, formatStatus } from "@/lib/pedidos/format";
 import type { Pedido, Motoboy } from "@/types/database";
@@ -8,8 +9,10 @@ import AlocacaoPedido from "@/components/pedidos/AlocacaoPedido";
 import PedidoActions from "@/components/pedidos/PedidoActions";
 import Modal from "@/components/ui/Modal";
 import PedidoForm from "@/components/pedidos/PedidoForm";
+import VisualizarPedidoModal from "@/components/pedidos/VisualizarPedidoModal";
 import { deletePedido } from "@/app/actions/pedidos";
 import styles from "@/app/admin/pedidos/pedidos.module.css";
+import { Print } from "@mui/icons-material";
 
 interface PedidosTableProps {
   pedidos: (Pedido & { motoboy: Motoboy | null })[];
@@ -28,6 +31,7 @@ const statusBadgeClass: Record<string, string> = {
 
 export default function PedidosTable({ pedidos, motoboys }: PedidosTableProps) {
   const [editingPedido, setEditingPedido] = useState<Pedido | null>(null);
+  const [viewingPedido, setViewingPedido] = useState<(Pedido & { motoboy: Motoboy | null }) | null>(null);
 
   const handleEdit = (pedido: Pedido) => {
     setEditingPedido(pedido);
@@ -61,6 +65,7 @@ export default function PedidosTable({ pedidos, motoboys }: PedidosTableProps) {
                 <th>Status</th>
                 <th>Motoboy</th>
                 <th>Data</th>
+                <th></th>
               </tr>
             </thead>
             <tbody>
@@ -101,11 +106,29 @@ export default function PedidosTable({ pedidos, motoboys }: PedidosTableProps) {
                   </td>
                   <td>{formatDate(pedido.created_at)}</td>
                   <td className={styles.actionsCell}>
-                    <PedidoActions 
-                      pedido={pedido} 
-                      onEdit={handleEdit} 
-                      onDelete={handleDelete} 
-                    />
+                    <div style={{ display: "flex", gap: "8px", justifyContent: "flex-end" }}>
+                      <button
+                        type="button"
+                        className={styles.actionBtn}
+                        onClick={() => setViewingPedido(pedido)}
+                        title="Visualizar Pedido"
+                      >
+                        <VisibilityIcon fontSize="small" />
+                      </button>
+                      {/* <button
+                        type="button"
+                        className={styles.actionBtn}
+                        onClick={() => {}}
+                        title="Imprimir Pedido"
+                      >
+                        <Print fontSize="small" />
+                      </button> */}
+                      <PedidoActions 
+                        pedido={pedido} 
+                        onEdit={handleEdit} 
+                        onDelete={handleDelete} 
+                      />
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -125,6 +148,14 @@ export default function PedidosTable({ pedidos, motoboys }: PedidosTableProps) {
                 onCancel={() => setEditingPedido(null)}
               />
             </Modal>
+          )}
+
+          {viewingPedido && (
+            <VisualizarPedidoModal
+              pedido={viewingPedido}
+              isOpen={!!viewingPedido}
+              onClose={() => setViewingPedido(null)}
+            />
           )}
         </>
       )}

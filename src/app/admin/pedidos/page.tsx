@@ -2,7 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { Pedido, Motoboy } from "@/types/database";
 import PedidosFilters from "@/components/pedidos/PedidosFilters";
 import NovoPedidoModal from "@/components/pedidos/NovoPedidoModal";
-import PedidosTable from "@/components/pedidos/PedidosTable";
+import PedidosKanban from "@/components/pedidos/PedidosKanban";
 import adminStyles from "../admin.module.css";
 import styles from "./pedidos.module.css";
 import { Suspense } from "react";
@@ -107,7 +107,7 @@ export default async function PedidosPage({ searchParams }: PageProps) {
         <PedidosFilters motoboys={motoboys} />
       </Suspense>
 
-      <PedidosTable pedidos={pedidos} motoboys={motoboys} />
+      <PedidosKanban pedidos={pedidos} motoboys={motoboys} />
     </>
   );
 }

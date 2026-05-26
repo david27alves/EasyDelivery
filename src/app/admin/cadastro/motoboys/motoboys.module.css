@@ -27,11 +27,17 @@
   font-family: inherit;
   white-space: nowrap;
   transition: background-color 0.15s ease;
+  cursor: pointer;
 }
 
 .primaryBtn:hover {
   background: #c44a00;
   color: #ffffff;
+}
+
+.primaryBtn:disabled {
+  background: #f5b38a;
+  cursor: not-allowed;
 }
 
 .tableWrap {
@@ -172,6 +178,7 @@
   font-weight: 600;
   text-decoration: none;
   font-family: inherit;
+  cursor: pointer;
 }
 
 .secondaryBtn:hover {
@@ -207,8 +214,11 @@
   text-decoration: none;
   padding: 6px 12px;
   border-radius: 8px;
+  border: none;
   background: #fffaf7;
   transition: all 0.15s ease;
+  cursor: pointer;
+  font-family: inherit;
 }
 
 .editBtn:hover {
