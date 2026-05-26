@@ -13,7 +13,7 @@ import { resolve } from "path";
 config({ path: resolve(process.cwd(), ".env.local") });
 
 const TEST_USERNAME = "david";
-const TEST_PASSWORD = "1234";
+const TEST_PASSWORD = "123456";
 const AUTH_DOMAIN =
   process.env.NEXT_PUBLIC_AUTH_EMAIL_DOMAIN ?? "easydelivery.local";
 
@@ -64,19 +64,43 @@ async function main() {
     throw new Error("Não foi possível obter o id do usuário.");
   }
 
+  // Garante que existe um tenant padrão
+  const { data: tenantData, error: tenantError } = await supabase
+    .from("tenants")
+    .select("id")
+    .limit(1)
+    .single();
+
+  let tenantId = tenantData?.id;
+
+  if (tenantError || !tenantId) {
+    console.log("Criando tenant padrão...");
+    const { data: newTenant, error: createTenantError } = await supabase
+      .from("tenants")
+      .insert({ nome: "Empresa de Teste" })
+      .select("id")
+      .single();
+
+    if (createTenantError) {
+      console.error("Erro ao criar tenant padrão:", createTenantError);
+      throw createTenantError;
+    }
+    tenantId = newTenant.id;
+  }
+
   const { error: profileError } = await supabase.from("profiles").upsert(
-    { id: userId, username: TEST_USERNAME },
+    { id: userId, username: TEST_USERNAME, tenant_id: tenantId },
     { onConflict: "id" },
   );
 
   if (profileError) {
     console.error(
-      "Erro ao salvar perfil. Rode a migration supabase/migrations/20240516000000_profiles.sql",
+      "Erro ao salvar perfil. Verifique as migrations.",
     );
     throw profileError;
   }
 
-  console.log(`Perfil vinculado. Login: usuário "${TEST_USERNAME}", senha "${TEST_PASSWORD}"`);
+  console.log(`Perfil vinculado ao tenant "${tenantId}". Login: usuário "${TEST_USERNAME}", senha "${TEST_PASSWORD}"`);
   console.log(`E-mail interno do Auth: ${email}`);
 }
 

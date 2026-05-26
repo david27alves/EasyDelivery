@@ -1,11 +1,19 @@
+export type Tenant = {
+  id: string;
+  nome: string;
+  created_at: string;
+};
+
 export type Profile = {
   id: string;
   username: string;
+  tenant_id: string;
   created_at: string;
 };
 
 export type Motoboy = {
   id: string;
+  tenant_id: string;
   nome: string;
   telefone: string;
   placa: string | null;
@@ -25,6 +33,7 @@ export type PedidoStatus =
 
 export type Pedido = {
   id: string;
+  tenant_id: string;
   numero_pedido: number;
   cliente_nome: string;
   cliente_telefone: string;
@@ -45,19 +54,26 @@ export type Pedido = {
 export type Database = {
   public: {
     Tables: {
+      tenants: {
+        Row: Tenant;
+        Insert: Pick<Tenant, "nome">;
+        Update: Partial<Pick<Tenant, "nome">>;
+      };
       profiles: {
         Row: Profile;
-        Insert: Pick<Profile, "id" | "username"> & { created_at?: string };
-        Update: Partial<Pick<Profile, "username">>;
+        Insert: Pick<Profile, "id" | "username" | "tenant_id"> & {
+          created_at?: string;
+        };
+        Update: Partial<Pick<Profile, "username" | "tenant_id">>;
       };
       motoboys: {
         Row: Motoboy;
-        Insert: Pick<Motoboy, "nome" | "telefone"> & {
+        Insert: Pick<Motoboy, "nome" | "telefone" | "tenant_id"> & {
           placa?: string | null;
           ativo?: boolean;
         };
         Update: Partial<
-          Pick<Motoboy, "nome" | "telefone" | "placa" | "ativo">
+          Pick<Motoboy, "nome" | "telefone" | "placa" | "ativo" | "tenant_id">
         >;
       };
       pedidos: {
@@ -65,7 +81,12 @@ export type Database = {
         Insert: Omit<Pedido, "id" | "created_at" | "updated_at"> & {
           numero_pedido?: number;
         };
-        Update: Partial<Omit<Pedido, "id" | "numero_pedido" | "created_at" | "updated_at">>;
+        Update: Partial<
+          Omit<
+            Pedido,
+            "id" | "numero_pedido" | "created_at" | "updated_at" | "tenant_id"
+          >
+        >;
       };
     };
   };

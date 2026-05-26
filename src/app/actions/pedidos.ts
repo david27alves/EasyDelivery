@@ -1,6 +1,7 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { getTenantId } from "@/lib/auth/get-tenant-id";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -45,26 +46,32 @@ export async function createPedido(
     return { error: "Número do pedido inválido." };
   }
 
-  const supabase = await createClient();
-  const { error } = await supabase.from("pedidos").insert({
-    numero_pedido,
-    cliente_nome,
-    cliente_telefone,
-    endereco,
-    cidade,
-    cep,
-    numero,
-    bairro,
-    pagar_na_entrega,
-    forma_pagamento,
-    valor_total,
-    status,
-    created_at: created_at ? new Date(created_at).toISOString() : undefined,
-  });
+  try {
+    const tenant_id = await getTenantId();
+    const supabase = await createClient();
+    const { error } = await supabase.from("pedidos").insert({
+      numero_pedido,
+      cliente_nome,
+      cliente_telefone,
+      endereco,
+      cidade,
+      cep,
+      numero,
+      bairro,
+      pagar_na_entrega,
+      forma_pagamento,
+      valor_total,
+      status,
+      tenant_id,
+      created_at: created_at ? new Date(created_at).toISOString() : undefined,
+    });
 
-  if (error) {
-    console.error("Erro ao cadastrar pedido:", error);
-    return { error: "Não foi possível cadastrar o pedido. Tente novamente." };
+    if (error) {
+      console.error("Erro ao cadastrar pedido:", error);
+      return { error: "Não foi possível cadastrar o pedido. Tente novamente." };
+    }
+  } catch (e) {
+    return { error: (e as Error).message };
   }
 
   revalidatePath("/admin/pedidos");

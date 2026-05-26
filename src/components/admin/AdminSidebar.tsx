@@ -5,9 +5,10 @@ import styles from "@/app/admin/admin.module.css";
 
 type AdminSidebarProps = {
   username: string;
+  tenantName: string;
 };
 
-export default function AdminSidebar({ username }: AdminSidebarProps) {
+export default function AdminSidebar({ username, tenantName }: AdminSidebarProps) {
   return (
     <aside className={styles.sidebar}>
       <div className={styles.brand}>
@@ -18,6 +19,7 @@ export default function AdminSidebar({ username }: AdminSidebarProps) {
       <AdminNav />
 
       <div className={styles.footer}>
+        <p className={styles.footerLabel}>Empresa: {tenantName}</p>
         <p className={styles.footerLabel}>Conectado como</p>
         <p className={styles.footerUser}>{username.toUpperCase()}</p>
         <LogoutForm />

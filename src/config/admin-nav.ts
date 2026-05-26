@@ -5,6 +5,8 @@ import ReceiptLongIcon from "@mui/icons-material/ReceiptLong";
 import RouteIcon from "@mui/icons-material/Route";
 import TwoWheelerIcon from "@mui/icons-material/TwoWheeler";
 import SettingsIcon from "@mui/icons-material/Settings";
+import PersonIcon from "@mui/icons-material/Person";
+import BusinessIcon from "@mui/icons-material/Business";
 import type { SvgIconComponent } from "@mui/icons-material";
 
 export type AdminNavLinkItem = {
@@ -42,9 +44,20 @@ export const ADMIN_NAV_ITEMS: AdminNavEntry[] = [
         href: "/admin/cadastro/motoboys",
         icon: TwoWheelerIcon,
       },
+      {
+        label: "Usuários",
+        href: "/admin/cadastro/usuarios",
+        icon: PersonIcon,
+      },
     ],
   },
   { type: "link", label: "Configurações", href: "/admin/configuracoes", icon: SettingsIcon },
+  {
+    type: "link",
+    label: "Registrar Empresa",
+    href: "/admin/cadastro/registro-empresa",
+    icon: BusinessIcon,
+  },
 ];
 
 export function isPathActive(pathname: string, href: string): boolean {

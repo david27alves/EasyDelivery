@@ -1,6 +1,7 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { getTenantId } from "@/lib/auth/get-tenant-id";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -25,17 +26,23 @@ export async function createMotoboy(
     return { error: "Informe o telefone do motoboy." };
   }
 
-  const supabase = await createClient();
-  const { error } = await supabase.from("motoboys").insert({
-    nome,
-    telefone,
-    placa,
-    ativo,
-  });
+  try {
+    const tenant_id = await getTenantId();
+    const supabase = await createClient();
+    const { error } = await supabase.from("motoboys").insert({
+      nome,
+      telefone,
+      placa,
+      ativo,
+      tenant_id,
+    });
 
-  if (error) {
-    console.error("Erro ao cadastrar motoboy:", error);
-    return { error: "Não foi possível cadastrar o motoboy. Tente novamente." };
+    if (error) {
+      console.error("Erro ao cadastrar motoboy:", error);
+      return { error: "Não foi possível cadastrar o motoboy. Tente novamente." };
+    }
+  } catch (e) {
+    return { error: (e as Error).message };
   }
 
   revalidatePath("/admin/cadastro/motoboys");
